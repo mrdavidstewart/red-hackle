@@ -8,9 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Mail } from "lucide-react"
 import { isValidEmail, isValidPhone, isValidPostcode } from "@/lib/security"
 
-interface GtagWindow extends Window {
-  gtag?: (event: string, action: string, data: Record<string, string | number>) => void
-}
+import { trackQuote } from "@/lib/tracking"
 
 interface TurnstileWindow extends Window {
   turnstile?: {
@@ -109,8 +107,10 @@ export function ContactForm() {
     }
   }
 
+  const submitting = useRef(false)
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submitting.current) return
     setFormError(null)
 
     const trimmedData = {
@@ -169,6 +169,7 @@ export function ContactForm() {
       return
     }
 
+    submitting.current = true
     setFormStatus("submitting")
 
     const payload = new FormData(event.currentTarget)
@@ -182,19 +183,11 @@ export function ContactForm() {
       })
       const data = await response.json().catch(() => ({}))
 
-      if (!response.ok) {
-        throw new Error(data.error || "Unable to send message")
+      if (!response.ok || data?.success !== true) {
+        throw new Error(data?.error || "Unable to send message")
       }
 
-      // Track conversion in Google Ads
-      if (typeof window !== "undefined" && (window as GtagWindow).gtag) {
-        (window as GtagWindow).gtag!("event", "conversion", {
-          send_to: "AW-17541701344/wYB2CKbM_-wbEOC9xKxB",
-          value: 1.0,
-          currency: "GBP",
-        })
-      }
-
+      trackQuote()
       setFormStatus("success")
       setFormData(initialForm)
       setFieldErrors({})
@@ -211,6 +204,8 @@ export function ContactForm() {
       if ((window as TurnstileWindow).turnstile && turnstileWidgetRef.current) {
         ; (window as TurnstileWindow).turnstile?.reset(turnstileWidgetRef.current)
       }
+    } finally {
+      submitting.current = false
     }
   }
 
@@ -220,7 +215,7 @@ export function ContactForm() {
         <Script
           src="https://challenges.cloudflare.com/turnstile/v0/api.js"
           strategy="afterInteractive"
-          onLoad={() => setTurnstileReady(true)}
+          onReady={() => setTurnstileReady(true)}
         />
       ) : null}
       <div className="space-y-2">

@@ -156,13 +156,10 @@ export default function PrivacyPolicyPage() {
             <Card className="border border-gray-200">
               <CardContent className="space-y-4 p-6">
                 <h2 className="text-2xl font-semibold text-gray-900">Cookies</h2>
-                <p className="text-gray-600">Our website uses cookies to improve functionality and understand how visitors use our site.</p>
-                <p className="text-gray-600">Cookies may be used to:</p>
-                <ul className="space-y-2 text-gray-600">
-                  <li>• Analyse website traffic</li>
-                  <li>• Improve performance and user experience</li>
-                </ul>
-                <p className="mt-4 text-gray-600">You can manage or disable cookies through your browser settings. Continued use of our website indicates acceptance of our cookie usage.</p>
+                <p>We store your cookie choices in this browser for six months. You can change them at any time using Cookie settings at the bottom of the page.</p>
+                <p>With your permission, Google Ads uses cookies and ad click identifiers to measure which ads result in a received quote enquiry. We do not include your enquiry details in the conversion event.</p>
+                <p>If you allow analytics, we can use Google Analytics to measure visits and phone and WhatsApp link clicks. A click does not tell us whether you contacted us.</p>
+                <p>You can reject optional cookies and still send an enquiry. You can clear existing cookies in your browser settings.</p>
               </CardContent>
             </Card>
 
