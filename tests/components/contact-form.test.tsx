@@ -1,14 +1,17 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { ContactForm } from "@/components/site/contact-form"
+import { trackQuote } from "@/lib/tracking"
 import { vi } from "vitest"
 
-// Mock Next.js Script component to trigger onLoad immediately
+vi.mock("@/lib/tracking", () => ({ trackQuote: vi.fn() }))
+
+// Mock Next.js Script component to trigger onReady immediately
 vi.mock("next/script", () => ({
-  default: ({ onLoad, src }: { onLoad?: () => void; src?: string }) => {
-    if (onLoad && src?.includes("turnstile")) {
+  default: ({ onReady, src }: { onReady?: () => void; src?: string }) => {
+    if (onReady && src?.includes("turnstile")) {
       // Simulate script loading asynchronously
-      setTimeout(() => onLoad(), 10)
+      setTimeout(() => onReady(), 10)
     }
     return null
   },
@@ -128,6 +131,7 @@ describe("ContactForm", () => {
 
     expect(await screen.findByText(/we've received your enquiry and will respond shortly/i)).toBeInTheDocument()
 
+    expect(trackQuote).toHaveBeenCalledTimes(1)
     await waitFor(() => {
       expect(screen.getByLabelText(/full name/i)).toHaveValue("")
       expect(screen.getByLabelText(/company or property address/i)).toHaveValue("")
@@ -138,10 +142,10 @@ describe("ContactForm", () => {
     })
   })
 
-  it("shows an error message when the request fails", async () => {
+  it.each([false, true])("requires explicit backend success even with HTTP ok=%s", async (ok) => {
     const user = userEvent.setup()
     const fetchMock = vi.fn().mockResolvedValue({
-      ok: false,
+      ok,
       json: vi.fn().mockResolvedValue({ error: "Unable to send message" }),
     })
     vi.stubGlobal("fetch", fetchMock)
@@ -160,6 +164,7 @@ describe("ContactForm", () => {
     await user.click(screen.getByRole("button", { name: /send enquiry/i }))
 
     expect(await screen.findByText(/unable to send message/i)).toBeInTheDocument()
+    expect(trackQuote).not.toHaveBeenCalled()
   })
 
   it("clears field errors when user starts typing", async () => {

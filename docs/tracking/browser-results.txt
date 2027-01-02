@@ -1,0 +1,9 @@
+Local Tag Assistant session with Ads consent. Captcha and API responses simulated. Conversion requests intercepted before delivery. HIT columns show host, path, label, em, event, value, consent and request body. The two endpoints correspond to one conversion command and one Tag Assistant conversion card. No production delivery or account attribution verified.
+home [["config","AW-17541701344"]]
+contact [["config","AW-17541701344"]]
+invalid [["config","AW-17541701344"],"phone_click","whatsapp_click"]
+rejected [["config","AW-17541701344"],"phone_click","whatsapp_click"]
+HIT pagead2.googlesyndication.com /pagead/conversion/17541701344/ wYB2CKbM_-wbEOC9xKxB null conversion 1 13t3p3p3p7l1 undefined
+HIT www.google.com /pagead/uconversion/17541701344/ wYB2CKbM_-wbEOC9xKxB null conversion 1 13t3p3p3p7l1 undefined
+accepted [["config","AW-17541701344"],"phone_click","whatsapp_click",["event","conversion",{"send_to":"AW-17541701344/wYB2CKbM_-wbEOC9xKxB","value":1,"currency":"GBP"}]]
+reload [["config","AW-17541701344"]]

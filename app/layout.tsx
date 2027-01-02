@@ -1,16 +1,12 @@
 import type React from "react"
 import type { Metadata } from "next"
-import Script from "next/script"
+import { CookieSettings } from "@/components/site/cookie-settings"
 import { SiteHeader } from "@/components/site/header"
 import { SiteFooter } from "@/components/site/footer"
 import { businessInfo, baseUrl, eastCoastOfScotland, includingAreaStatement } from "@/lib/structured-data"
 import "./globals.css"
 
 const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-const googleAnalyticsId = process.env.NEXT_PUBLIC_GA_ID
-const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID
-const gtagIds = [googleAnalyticsId, googleAdsId].filter(Boolean) as string[]
-
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
@@ -155,16 +151,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(businessSchema) }}
         />
-        {/* Google tag (gtag.js) */}
-        <Script async src="https://www.googletagmanager.com/gtag/js?id=AW-17541701344" />
-        <Script id="google-gtag-config" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'AW-17541701344');
-          `}
-        </Script>
       </head>
       <body className="font-sans">
         <div className="min-h-screen bg-white text-gray-900">
@@ -172,19 +158,7 @@ export default function RootLayout({
           {children}
           <SiteFooter />
         </div>
-        {gtagIds.length ? (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gtagIds[0]}`} strategy="afterInteractive" />
-            <Script id="gtag-config" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                ${gtagIds.map((id) => `gtag('config', '${id}', { anonymize_ip: true });`).join("\n")}
-              `}
-            </Script>
-          </>
-        ) : null}
+        <CookieSettings />
       </body>
     </html>
   )
